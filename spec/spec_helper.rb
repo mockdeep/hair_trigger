@@ -59,18 +59,18 @@ shared_context "hairtrigger utils" do
     case adapter
       when :mysql2
         command = "mysql"
-        command << " -u #{Shellwords.escape(config['username'])}" if config['username']
-        command << " -P #{Shellwords.escape(config['port'])}" if config['port']
-        command << " -p#{Shellwords.escape(config['password'])}" if config['password']
-        command << " -h #{Shellwords.escape(config['host'])}" if config['host']
+        command += " -u #{Shellwords.escape(config['username'])}" if config['username']
+        command += " -P #{Shellwords.escape(config['port'])}" if config['port']
+        command += " -p#{Shellwords.escape(config['password'])}" if config['password']
+        command += " -h #{Shellwords.escape(config['host'])}" if config['host']
         ret = `echo "drop database if exists #{Shellwords.escape(config['database'])}; create database #{Shellwords.escape(config['database'])} collate utf8_general_ci;" | #{command} 2>&1`
         raise "error creating database: #{ret}" unless $?.exitstatus == 0
       when :postgresql
         command = "%s"
         command = "PGPASSWORD=#{Shellwords.escape(config['password'])} #{command}" if config['password']
-        command << " -U #{Shellwords.escape(config['username'])}" if config['username']
-        command << " -p #{Shellwords.escape(config['port'])}" if config['port']
-        command << " -h #{Shellwords.escape(config['host'])}" if config['host']
+        command += " -U #{Shellwords.escape(config['username'])}" if config['username']
+        command += " -p #{Shellwords.escape(config['port'])}" if config['port']
+        command += " -h #{Shellwords.escape(config['host'])}" if config['host']
         `#{command % "dropdb"} #{config['database']} &>/dev/null`
         ret = `#{command % "createdb"} #{config['database']} 2>&1`
         raise "error creating database: #{ret}" unless $?.exitstatus == 0

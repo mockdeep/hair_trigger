@@ -250,26 +250,26 @@ module HairTrigger
       prepare!
       if options[:drop]
         str = "#{indent}drop_trigger(#{prepared_name.inspect}, #{options[:table].inspect}"
-        str << ", :generated => true" if always_generated || options[:generated]
-        str << ")"
+        str += ", :generated => true" if always_generated || options[:generated]
+        str += ")"
       else
         if @trigger_group
           str = "t." + chained_calls_to_ruby + " do\n"
-          str << actions_to_ruby("#{indent}  ") + "\n"
-          str << "#{indent}end"
+          str += actions_to_ruby("#{indent}  ") + "\n"
+          str += "#{indent}end"
         else
           str = "#{indent}create_trigger(#{prepared_name.inspect}"
-          str << ", :generated => true" if always_generated || options[:generated]
-          str << ", :compatibility => #{@compatibility}"
-          str << ").\n#{indent}    " + chained_calls_to_ruby(".\n#{indent}    ")
+          str += ", :generated => true" if always_generated || options[:generated]
+          str += ", :compatibility => #{@compatibility}"
+          str += ").\n#{indent}    " + chained_calls_to_ruby(".\n#{indent}    ")
           if @triggers
-            str << " do |t|\n"
-            str << "#{indent}  " + @triggers.map{ |t| t.to_ruby("#{indent}  ") }.join("\n\n#{indent}  ") + "\n"
+            str += " do |t|\n"
+            str += "#{indent}  " + @triggers.map{ |t| t.to_ruby("#{indent}  ") }.join("\n\n#{indent}  ") + "\n"
           else
-            str << " do\n"
-            str << actions_to_ruby("#{indent}  ") + "\n"
+            str += " do\n"
+            str += actions_to_ruby("#{indent}  ") + "\n"
           end
-          str << "#{indent}end"
+          str += "#{indent}end"
         end
       end
     end
@@ -474,29 +474,29 @@ END;
         trigger_action = raw_actions
       else
         security = options[:security] if options[:security] && options[:security] != :invoker
-        sql << <<-SQL
+        sql += <<-SQL
 CREATE FUNCTION #{adapter.quote_table_name(prepared_name)}()
 RETURNS TRIGGER AS $$#{declarations}
 BEGIN
         SQL
         if prepared_where && db_version < 90000
-          sql << normalize("IF #{prepared_where} THEN", 1)
-          sql << normalize(raw_actions, 2)
-          sql << normalize("END IF;", 1)
+          sql += normalize("IF #{prepared_where} THEN", 1)
+          sql += normalize(raw_actions, 2)
+          sql += normalize("END IF;", 1)
         else
-          sql << normalize(raw_actions, 1)
+          sql += normalize(raw_actions, 1)
         end
         # if no return is specified at the end, be sure we set a sane one
         unless raw_actions =~ /return [^;]+;\s*\z/i
           if options[:timing] == "AFTER" || options[:for_each] == 'STATEMENT'
-            sql << normalize("RETURN NULL;", 1)
+            sql += normalize("RETURN NULL;", 1)
           elsif options[:events].include?('DELETE')
-            sql << normalize("RETURN OLD;", 1)
+            sql += normalize("RETURN OLD;", 1)
           else
-            sql << normalize("RETURN NEW;", 1)
+            sql += normalize("RETURN NEW;", 1)
           end
         end
-        sql << <<-SQL
+        sql += <<-SQL
 END;
 $$ LANGUAGE plpgsql#{security ? " SECURITY #{security.to_s.upcase}" : ""};
         SQL
@@ -520,14 +520,14 @@ BEGIN
       SQL
       (@triggers ? @triggers : [self]).each do |trigger|
         if trigger.prepared_where
-          sql << normalize("IF #{trigger.prepared_where} THEN", 1)
-          sql << normalize(trigger.raw_actions, 2)
-          sql << normalize("END IF;", 1)
+          sql += normalize("IF #{trigger.prepared_where} THEN", 1)
+          sql += normalize(trigger.raw_actions, 2)
+          sql += normalize("END IF;", 1)
         else
-          sql << normalize(trigger.raw_actions, 1)
+          sql += normalize(trigger.raw_actions, 1)
         end
       end
-      sql << "END\n";
+      sql += "END\n";
     end
 
     def db_version
@@ -543,12 +543,12 @@ BEGIN
 
     def normalize(text, level = 0)
       indent = level * self.class.tab_spacing
-      text.gsub!(/\t/, ' ' * self.class.tab_spacing)
+      text = text.gsub(/\t/, ' ' * self.class.tab_spacing)
       existing = text.split(/\n/).map{ |line| line.sub(/[^ ].*/, '').size }.min
       if existing > indent
-        text.gsub!(/^ {#{existing - indent}}/, '')
+        text = text.gsub(/^ {#{existing - indent}}/, '')
       elsif indent > existing
-        text.gsub!(/^/, ' ' * (indent - existing))
+        text = text.gsub(/^/, ' ' * (indent - existing))
       end
       text.rstrip + "\n"
     end

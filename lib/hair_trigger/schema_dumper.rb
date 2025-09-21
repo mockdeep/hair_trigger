@@ -87,8 +87,8 @@ module HairTrigger
         @connection.execute(definition.sub(name, test_name))
         # now add them back
         if type == :function
-          test_name << '()'
-          name << '()'
+          test_name += '()'
+          name += '()'
         end
         definition = @connection.triggers(:only => [test_name], :simple_check => true).values.first
         definition.sub!(test_name, name)
